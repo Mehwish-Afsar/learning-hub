@@ -1,3 +1,4 @@
+require('dotenv').config();
 const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
 const app = require('./app');
@@ -20,7 +21,7 @@ async function start() {
       await mongoose.connect(MONGO_URI);
       break;
     } catch (err) {
-      console.log(`MongoDB not ready (attempt ${i}/10), retrying in 3s...`);
+      console.log("MongoDB Error:", err.message);
       if (i === 10) process.exit(1);
       await new Promise((r) => setTimeout(r, 3000));
     }

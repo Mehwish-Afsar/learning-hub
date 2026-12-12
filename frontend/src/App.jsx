@@ -197,9 +197,29 @@ function AdminDash({ me }) {
 
 export default function App() {
   const [user, setUser] = useState(() => { try { return JSON.parse(localStorage.getItem('user')); } catch { return null; } });
-  const [page, setPage] = useState('courses');
-  const [courseId, setCourseId] = useState(null);
-  const open = (id) => { setCourseId(id); setPage('course'); };
+    const [page, setPage] = useState(
+    () => localStorage.getItem('page') || 'courses'
+  );
+
+  const [courseId, setCourseId] = useState(
+    () => localStorage.getItem('courseId') || null
+  );
+
+  const open = (id) => {
+    setCourseId(id);
+    setPage('course');
+  };
+
+  // Save current page so refresh restores it
+  useEffect(() => {
+    localStorage.setItem('page', page);
+
+    if (page === 'course' && courseId) {
+      localStorage.setItem('courseId', courseId);
+    } else {
+      localStorage.removeItem('courseId');
+    }
+  }, [page, courseId]);
 
   const login = ({ token, user }) => {
     localStorage.setItem('token', token); localStorage.setItem('user', JSON.stringify(user));
@@ -221,7 +241,16 @@ export default function App() {
       </header>
       <main>
         {page === 'courses' && <Courses user={user} onOpen={open} />}
-        {page === 'course' && user && <CourseDetail id={courseId} user={user} onBack={() => setPage('courses')} />}
+        {page === 'course' && user && courseId && (
+          <CourseDetail
+            id={courseId}
+            user={user}
+            onBack={() => {
+              setCourseId(null);
+              setPage('courses');
+            }}
+          />
+        )}       
         {page === 'profile' && user && <Profile user={user} onUpdate={({ token, user: u }) => { localStorage.setItem('token', token); localStorage.setItem('user', JSON.stringify(u)); setUser(u); }} />}
         {page === 'auth' && !user && <Auth onLogin={login} />}
         {page === 'dashboard' && user?.role === 'student' && <StudentDash onOpen={open} />}
